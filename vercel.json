@@ -3846,5 +3846,6 @@
         }
       ]
     }
-  ]
+  ],
+  "git": {"deploymentEnabled": false}
 }
