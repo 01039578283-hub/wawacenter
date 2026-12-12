@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {assertHighSubjectEntry} from '../high-subject-entry-check.mjs';
+const hub='과목별학원/고등영수학원/index.html',local='과목별학원/고등영수학원/가정동/index.html';
+const read=n=>fs.readFileSync(new URL('../'+n,import.meta.url),'utf8');
+test('all 371 directory entries retain their reconciled branch and high school grades',()=>assert.doesNotThrow(()=>assertHighSubjectEntry(read(hub),hub)));
+test('a neighborhood must not silently switch to another branch',()=>assert.throws(()=>assertHighSubjectEntry(read(hub).replace('루원시티점 · 영어','명일점 · 영어'),hub),/incorrect branch/));
+test('partial availability must not be expanded to high school year three',()=>assert.throws(()=>assertHighSubjectEntry(read(hub).replace('루원시티점 · 영어 고1·고2','루원시티점 · 영어 고1·고2·고3'),hub),/incorrect branch/));
+test('local contact and uncertainty remain explicit',()=>{assert.doesNotThrow(()=>assertHighSubjectEntry(read(local),local));assert.throws(()=>assertHighSubjectEntry(read(local).replace('상담 대표번호','지점 직통번호'),local),/central contact/)});
+test('a road cannot reappear as a municipality',()=>assert.throws(()=>assertHighSubjectEntry('<h3>새롬중앙로</h3>','과목별학원/중등영수학원/index.html'),/road name/));
